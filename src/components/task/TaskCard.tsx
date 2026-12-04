@@ -36,10 +36,10 @@ import TaskStatusIcon from './TaskStatusIcon';
 interface TaskCardProps {
     task: Task;
     onPress: (id: string) => void;
-    onToggle: (id: string) => void;
+    onToggle: (task: Task) => void;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
-    isRemoving?: boolean;
+    pendingLabel?: string | null;
 }
 
 export default function TaskCard({
@@ -48,7 +48,9 @@ export default function TaskCard({
                                      onToggle,
                                      onEdit,
                                      onDelete,
+                                     pendingLabel = null,
                                  }: TaskCardProps) {
+    const isBusy = pendingLabel !== null;
     const { colors } = useTheme();
 
     const isCompleted = task.status === 'completed';
@@ -133,7 +135,12 @@ export default function TaskCard({
     };
 
     return (
-        <AnimatedListItem style={styles.item}>
+        <AnimatedListItem
+            style={[
+                styles.item,
+                expanded && styles.expandedItem,
+            ]}
+        >
             <Animated.View style={appearStyle}>
                 <Animated.View
                     style={[styles.card, { borderColor: colors.cardBorder }, cardStyle]}
@@ -182,10 +189,11 @@ export default function TaskCard({
 
                         <View style={styles.actions}>
                             <AppButton
-                                title={isCompleted ? 'Вернуть' : 'Выполнить'}
+                                title={pendingLabel ?? (isCompleted ? 'Вернуть' : 'Выполнить')}
                                 variant="secondary"
                                 size="sm"
-                                onPress={() => onToggle(task.id)}
+                                disabled={isBusy}
+                                onPress={() => onToggle(task)}
                                 style={styles.action}
                             />
                             <ExpandToggle
@@ -200,6 +208,7 @@ export default function TaskCard({
                     <Collapsible progress={expandProgress}>
                         <TaskCardDetails
                             task={task}
+                            isBusy={isBusy}
                             onEdit={() => onEdit(task.id)}
                             onDelete={handleDelete}
                         />
@@ -212,7 +221,13 @@ export default function TaskCard({
 
 const styles = StyleSheet.create({
     item: {
-        marginBottom: spacing.md - 4,
+        //marginBottom: spacing.md - 4,
+        position: 'relative',
+        zIndex: 0,
+    },
+    expandedItem: {
+        zIndex: 10,
+        elevation: 10,
     },
     card: {
         borderRadius: radius.lg,

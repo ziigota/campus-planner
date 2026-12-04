@@ -11,12 +11,11 @@ function parseDraft(value: unknown): TaskDraft | null {
     }
 
     const record = value as Record<string, unknown>;
-    const { title, subject, duration, dueDate, note, priority } = record;
+    const { title, subject, dueDate, priority } = record;
 
     if (
         typeof title !== 'string' ||
         typeof subject !== 'string' ||
-        typeof duration !== 'string' ||
         !isTaskPriority(priority)
     ) {
         return null;
@@ -25,9 +24,7 @@ function parseDraft(value: unknown): TaskDraft | null {
     return {
         title,
         subject,
-        duration,
         dueDate: typeof dueDate === 'string' ? dueDate : '',
-        note: typeof note === 'string' ? note : '',
         priority,
     };
 }

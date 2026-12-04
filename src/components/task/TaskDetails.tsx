@@ -47,7 +47,6 @@ export default function TaskDetails({ task }: { task: Task }) {
                 {task.subject}
             </Text>
 
-            <DetailRow label="Длительность:" value={`${task.durationMinutes} мин.`} />
             <DetailRow label="Приоритет:" value={PRIORITY_LABELS[task.priority]} />
             {task.dueDate ? (
                 <DetailRow
@@ -60,7 +59,6 @@ export default function TaskDetails({ task }: { task: Task }) {
                     isWarning={isOverdue}
                 />
             ) : null}
-            {task.note ? <DetailRow label="Заметка:" value={task.note} /> : null}
             <DetailRow label="Статус:" value={STATUS_LABELS[task.status]} />
         </View>
     );

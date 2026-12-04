@@ -1,6 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { PRIORITY_OPTIONS } from '../../constants/task';
+import {
+    MAX_SUBJECT_LENGTH,
+    MAX_TITLE_LENGTH,
+    PRIORITY_OPTIONS,
+} from '../../constants/task';
 import { useTheme } from '../../context/ThemeContext';
 import { useTaskForm } from '../../hooks/useTaskForm';
 import { radius, spacing } from '../../theme/spacing';
@@ -14,12 +18,18 @@ interface TaskFormProps {
     initialValues?: Task;
     submitLabel: string;
     enableDraft?: boolean;
-    onSubmit: (input: CreateTaskInput) => void;
+    isSubmitting?: boolean;
+    submittingLabel?: string;
+    errorMessage?: string | null;
+    onSubmit: (input: CreateTaskInput) => Promise<unknown>;
 }
 export default function TaskForm({
                                      initialValues,
                                      submitLabel,
                                      enableDraft = false,
+                                     isSubmitting = false,
+                                     submittingLabel = 'Сохранение…',
+                                     errorMessage = null,
                                      onSubmit,
                                  }: TaskFormProps) {
     const { colors } = useTheme();
@@ -42,6 +52,8 @@ export default function TaskForm({
                 value={values.title}
                 onChangeText={(text) => setField('title', text)}
                 error={errors.title}
+                maxLength={MAX_TITLE_LENGTH}
+                editable={!isSubmitting}
             />
 
             <AppInput
@@ -50,15 +62,8 @@ export default function TaskForm({
                 value={values.subject}
                 onChangeText={(text) => setField('subject', text)}
                 error={errors.subject}
-            />
-
-            <AppInput
-                label="Длительность, минут"
-                placeholder="30"
-                value={values.duration}
-                onChangeText={(text) => setField('duration', text)}
-                keyboardType="numeric"
-                error={errors.duration}
+                maxLength={MAX_SUBJECT_LENGTH}
+                editable={!isSubmitting}
             />
 
             <DateField
@@ -66,16 +71,6 @@ export default function TaskForm({
                 value={values.dueDate}
                 onChange={(date) => setField('dueDate', date)}
                 error={errors.dueDate}
-            />
-
-            <AppInput
-                label="Заметка (необязательно)"
-                placeholder="Например, лёгкий темп, 5 км"
-                value={values.note}
-                onChangeText={(text) => setField('note', text)}
-                multiline
-                numberOfLines={3}
-                style={styles.noteInput}
             />
 
             <Text style={[styles.label, { color: colors.secondaryText }]}>
@@ -88,9 +83,16 @@ export default function TaskForm({
                 stretch
             />
 
+            {errorMessage ? (
+                <Text style={[styles.error, { color: colors.dangerText }]}>
+                    {errorMessage}
+                </Text>
+            ) : null}
+
             <AppButton
-                title={submitLabel}
+                title={isSubmitting ? submittingLabel : submitLabel}
                 onPress={submit}
+                disabled={isSubmitting}
                 style={styles.submit}
             />
         </View>
@@ -109,10 +111,9 @@ const styles = StyleSheet.create({
         marginTop: 2,
         marginBottom: spacing.sm,
     },
-    noteInput: {
-        height: 90,
-        paddingTop: spacing.sm + spacing.xs,
-        textAlignVertical: 'top',
+    error: {
+        fontSize: 13,
+        marginTop: spacing.md,
     },
     submit: {
         marginTop: spacing.md,

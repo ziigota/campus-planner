@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { CreateTaskInput, Task, TaskDraft } from '../types/task';
 import {
@@ -11,7 +11,7 @@ import { useTaskDraft } from './useTaskDraft';
 interface UseTaskFormOptions {
     initialValues?: Task;
     enableDraft?: boolean;
-    onSubmit: (input: CreateTaskInput) => void;
+    onSubmit: (input: CreateTaskInput) => Promise<unknown>;
 }
 
 export function useTaskForm({
@@ -23,6 +23,7 @@ export function useTaskForm({
         taskToFormValues(initialValues),
     );
     const [errors, setErrors] = useState<TaskFormErrors>({});
+    const isSubmittingRef = useRef(false);
 
     const { discardDraft } = useTaskDraft({
         enabled: enableDraft && !initialValues,
@@ -38,7 +39,11 @@ export function useTaskForm({
         [],
     );
 
-    const submit = () => {
+    const submit = async () => {
+        if (isSubmittingRef.current) {
+            return;
+        }
+
         const result = validateTaskForm(values);
         setErrors(result.errors);
 
@@ -46,8 +51,14 @@ export function useTaskForm({
             return;
         }
 
-        onSubmit(result.input);
-        discardDraft();
+        isSubmittingRef.current = true;
+        try {
+            await onSubmit(result.input);
+            discardDraft();
+        } catch {
+        } finally {
+            isSubmittingRef.current = false;
+        }
     };
 
     return { values, errors, setField, submit };

@@ -1,33 +1,25 @@
 import TaskForm from '../../../../src/components/task/TaskForm';
-import EmptyState from '../../../../src/components/ui/EmptyState';
+import TaskQueryFallback from '../../../../src/components/task/TaskQueryFallback';
 import Screen from '../../../../src/components/ui/Screen';
+import { getErrorMessage } from '../../../../src/api/errors';
+import { TASK_MESSAGES } from '../../../../src/constants/task';
+import { useUpdateTask } from '../../../../src/features/tasks/useTaskMutations';
 import { useRouteTask } from '../../../../src/hooks/useRouteTask';
 import { useTaskNavigation } from '../../../../src/hooks/useTaskNavigation';
-import { useTasks } from '../../../../src/hooks/useTasks';
 import { CreateTaskInput } from '../../../../src/types/task';
-import {SearchX} from "lucide-react-native";
 
 export default function EditTaskScreen() {
-    const task = useRouteTask();
-    const { updateTask } = useTasks();
+    const taskQuery = useRouteTask();
+    const updateMutation = useUpdateTask();
     const navigate = useTaskNavigation();
+    const task = taskQuery.data;
 
     if (!task) {
-        return (
-            <Screen centered>
-                <EmptyState
-                    icon={SearchX}
-                    title="Задача не найдена"
-                    description="Возможно, она была удалена."
-                    actionLabel="К списку задач"
-                    onAction={navigate.goHome}
-                />
-            </Screen>
-        );
+        return <TaskQueryFallback query={taskQuery} />;
     }
 
-    const handleSubmit = (input: CreateTaskInput) => {
-        updateTask(task.id, input);
+    const handleSubmit = async (input: CreateTaskInput) => {
+        await updateMutation.mutateAsync({ id: task.id, input });
         navigate.goBack();
     };
 
@@ -36,6 +28,12 @@ export default function EditTaskScreen() {
             <TaskForm
                 initialValues={task}
                 submitLabel="Сохранить"
+                isSubmitting={updateMutation.isPending}
+                errorMessage={
+                    updateMutation.isError
+                        ? getErrorMessage(updateMutation.error, TASK_MESSAGES.updateFailed)
+                        : null
+                }
                 onSubmit={handleSubmit}
             />
         </Screen>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
+import { useTasksQuery } from '../features/tasks/useTasksQuery';
 import { countCompletedThisWeek, getGoalRatio } from '../utils/task';
-import { useTasks } from './useTasks';
 import { useWeeklyGoal } from './useWeeklyGoal';
 
 export interface WeeklyProgress {
@@ -11,10 +11,10 @@ export interface WeeklyProgress {
 }
 
 export function useWeeklyProgress(): WeeklyProgress {
-    const { tasks } = useTasks();
+    const { data } = useTasksQuery('all');
     const { weeklyGoal } = useWeeklyGoal();
 
-    const completed = useMemo(() => countCompletedThisWeek(tasks), [tasks]);
+    const completed = useMemo(() => countCompletedThisWeek(data ?? []), [data]);
 
     return {
         completed,

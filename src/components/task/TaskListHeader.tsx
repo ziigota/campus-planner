@@ -18,6 +18,7 @@ interface TaskListHeaderProps {
     sortMode: TaskSortMode;
     onSortChange: (mode: TaskSortMode) => void;
     onAdd: () => void;
+    onOpenSummary: () => void;
 }
 export default function TaskListHeader({
                                            counts,
@@ -28,6 +29,7 @@ export default function TaskListHeader({
                                            sortMode,
                                            onSortChange,
                                            onAdd,
+                                           onOpenSummary,
                                        }: TaskListHeaderProps) {
     const { colors } = useTheme();
 
@@ -67,6 +69,12 @@ export default function TaskListHeader({
             <TaskProgress />
 
             <AppButton title="Добавить тренировку" onPress={onAdd} />
+            <AppButton
+                title="Сводка активности"
+                variant="secondary"
+                onPress={onOpenSummary}
+                style={styles.summaryButton}
+            />
 
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
                 Тренировки
@@ -133,6 +141,9 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         marginTop: spacing.lg - 2,
         marginBottom: spacing.md - 4,
+    },
+    summaryButton: {
+        marginTop: spacing.sm,
     },
     controls: {
         gap: spacing.sm,

@@ -1,12 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 
+import { useTaskQuery } from '../features/tasks/useTaskQuery';
 import { TaskRouteParams } from '../types/navigation';
-import { Task } from '../types/task';
-import { useTasks } from './useTasks';
 
-export function useRouteTask(): Task | undefined {
+export function useRouteTask() {
     const { id } = useLocalSearchParams<TaskRouteParams>();
-    const { getTaskById } = useTasks();
 
-    return getTaskById(id);
+    return useTaskQuery(id);
 }

@@ -13,3 +13,11 @@ export class ApiError extends Error {
 export function isUnauthorizedError(error: unknown): boolean {
     return error instanceof ApiError && error.status === HTTP_STATUS.unauthorized;
 }
+
+export function isNotFoundError(error: unknown): boolean {
+    return error instanceof ApiError && error.status === HTTP_STATUS.notFound;
+}
+
+export function getErrorMessage(error: unknown, fallback: string): string {
+    return error instanceof ApiError ? error.message : fallback;
+}

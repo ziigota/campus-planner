@@ -12,7 +12,7 @@ import { useWeeklyGoal } from '../../src/hooks/useWeeklyGoal';
 import { spacing } from '../../src/theme/spacing';
 import { ThemeName } from '../../src/types/theme';
 
-const THEME_OPTIONS: ReadonlyArray<LabeledOption<ThemeName>> = [
+const THEME_OPTIONS: readonly LabeledOption<ThemeName>[] = [
     { value: 'light', label: 'Светлая' },
     { value: 'dark', label: 'Тёмная' },
 ];

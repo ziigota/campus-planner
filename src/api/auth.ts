@@ -3,7 +3,7 @@ import { AUTH_MESSAGES } from '../constants/auth';
 import { LoginInput, LoginResponse, User } from '../types/auth';
 import { authorizedFetch } from './authorizedFetch';
 import { ApiError } from './errors';
-import { readErrorMessage, readJson, sendRequest } from './http';
+import { readJson, sendRequest } from './http';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
@@ -39,11 +39,10 @@ export async function signIn(credentials: LoginInput): Promise<LoginResponse> {
     });
 
     if (!response.ok) {
-        const serverMessage = await readErrorMessage(response);
         const message =
             response.status === HTTP_STATUS.unauthorized
                 ? AUTH_MESSAGES.invalidCredentials
-                : serverMessage ?? AUTH_MESSAGES.signInFailed;
+                : AUTH_MESSAGES.signInFailed;
         throw new ApiError(response.status, message);
     }
 
@@ -59,11 +58,7 @@ export async function getCurrentUser(token: string): Promise<User> {
     const response = await authorizedFetch(token, API_ROUTES.me);
 
     if (!response.ok) {
-        const serverMessage = await readErrorMessage(response);
-        throw new ApiError(
-            response.status,
-            serverMessage ?? AUTH_MESSAGES.currentUserFailed,
-        );
+        throw new ApiError(response.status, AUTH_MESSAGES.currentUserFailed);
     }
 
     const body = await readJson(response);

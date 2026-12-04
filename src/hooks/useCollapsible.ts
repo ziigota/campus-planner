@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import {SharedValue, useSharedValue, withDelay, withTiming} from 'react-native-reanimated';
+import { SharedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { timingConfig } from '../theme/animation';
 

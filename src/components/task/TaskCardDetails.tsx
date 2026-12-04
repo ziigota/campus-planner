@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
+import { formatDate } from '../../utils/date';
 import AppButton from '../ui/AppButton';
 
 interface InfoRowProps {
@@ -33,27 +34,29 @@ function InfoRow({ label, value, isAccent = false, isStacked = false }: InfoRowP
 
 interface TaskCardDetailsProps {
     task: Task;
+    isBusy?: boolean;
     onEdit: () => void;
     onDelete: () => void;
 }
-export default function TaskCardDetails({ task, onEdit, onDelete }: TaskCardDetailsProps) {
+export default function TaskCardDetails({
+    task,
+    isBusy = false,
+    onEdit,
+    onDelete,
+}: TaskCardDetailsProps) {
     const { colors } = useTheme();
 
     return (
         <View style={[styles.container, { borderTopColor: colors.cardBorder }]}>
             <InfoRow label="Упражнение" value={task.subject} isAccent />
-            <InfoRow label="Длительность" value={`${task.durationMinutes} мин.`} />
-            <InfoRow
-                label="Заметка"
-                value={task.note ? task.note : 'Заметки нет'}
-                isStacked
-            />
+            <InfoRow label="Добавлено" value={formatDate(task.createdAt)} />
 
             <View style={styles.actions}>
                 <AppButton
                     title="Редактировать"
                     variant="secondary"
                     size="sm"
+                    disabled={isBusy}
                     onPress={onEdit}
                     style={styles.action}
                 />
@@ -61,6 +64,7 @@ export default function TaskCardDetails({ task, onEdit, onDelete }: TaskCardDeta
                     title="Удалить"
                     variant="danger"
                     size="sm"
+                    disabled={isBusy}
                     onPress={onDelete}
                     style={styles.action}
                 />

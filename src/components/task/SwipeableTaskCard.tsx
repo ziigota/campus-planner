@@ -11,9 +11,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '../../context/ThemeContext';
-import { radius } from '../../theme/spacing';
+import { radius, spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
 import TaskCard from './TaskCard';
+
 
 export const SWIPE_ACTION_THRESHOLD = 105;
 const MAX_SWIPE_DISTANCE = 135;
@@ -21,9 +22,10 @@ const MAX_SWIPE_DISTANCE = 135;
 interface SwipeableTaskCardProps {
     task: Task;
     onPress: (id: string) => void;
-    onToggle: (id: string) => void;
+    onToggle: (task: Task) => void;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
+    pendingLabel?: string | null;
 }
 
 export default function SwipeableTaskCard({
@@ -32,6 +34,7 @@ export default function SwipeableTaskCard({
                                               onToggle,
                                               onEdit,
                                               onDelete,
+                                              pendingLabel = null,
                                           }: SwipeableTaskCardProps) {
     const { colors } = useTheme();
     const translateX = useSharedValue(0);
@@ -52,6 +55,7 @@ export default function SwipeableTaskCard({
     }, [onDelete, task.id, task.title]);
 
     const pan = Gesture.Pan()
+        .enabled(pendingLabel === null)
         .activeOffsetX([-12, 12])
         .failOffsetY([-12, 12])
         .onUpdate((event) => {
@@ -63,7 +67,7 @@ export default function SwipeableTaskCard({
         .onEnd(() => {
             if (translateX.value >= SWIPE_ACTION_THRESHOLD) {
                 translateX.value = withSpring(0);
-                runOnJS(onToggle)(task.id);
+                runOnJS(onToggle)(task);
                 return;
             }
 
@@ -135,6 +139,7 @@ export default function SwipeableTaskCard({
                         onToggle={onToggle}
                         onEdit={onEdit}
                         onDelete={onDelete}
+                        pendingLabel={pendingLabel}
                     />
                 </Animated.View>
             </GestureDetector>
@@ -147,6 +152,7 @@ const styles = StyleSheet.create({
         position: 'relative',
         borderRadius: radius.lg,
         overflow: 'hidden',
+        marginBottom: spacing.md - 4,
     },
     action: {
         ...StyleSheet.absoluteFill,

@@ -8,19 +8,35 @@ export interface Task {
     id: string;
     title: string;
     subject: string;
-    durationMinutes: number;
     priority: TaskPriority;
     status: TaskStatus;
+    dueDate: string | null;
     createdAt: string;
-    dueDate?: string;
-    note?: string;
-    completedAt?: string;
+    updatedAt: string;
 }
 
-export type CreateTaskInput = Omit<Task, 'id' | 'createdAt' | 'status'>;
-export type UpdateTaskInput = Partial<CreateTaskInput> & {
+export interface CreateTaskInput {
+    title: string;
+    subject: string;
+    priority: TaskPriority;
     status?: TaskStatus;
-};
+    dueDate?: string | null;
+}
+
+export type UpdateTaskInput = Partial<CreateTaskInput>;
+
+export interface TaskListParams {
+    status?: TaskStatus;
+    q?: string;
+}
+
+export interface TaskListResponse {
+    items: Task[];
+}
+
+export interface TaskResponse {
+    item: Task;
+}
 
 export interface TaskCounts {
     total: number;
@@ -29,7 +45,5 @@ export interface TaskCounts {
 }
 
 export interface TaskDraft extends Pick<Task, 'title' | 'subject' | 'priority'> {
-    duration: string;
     dueDate: string;
-    note: string;
 }

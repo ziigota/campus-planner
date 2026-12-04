@@ -8,8 +8,12 @@ import {
     useState,
 } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { getCurrentUser, signIn as requestSignIn } from '../api/auth';
 import { isUnauthorizedError } from '../api/errors';
+import { onUnauthorized } from '../api/queryClient';
+import { clearDraft } from '../storage/draft';
 import { LoginInput, User } from '../types/auth';
 import { readToken, removeToken, saveToken } from './authStorage';
 
@@ -28,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         let isMounted = true;
@@ -69,10 +74,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const signOut = useCallback(async () => {
+        void queryClient.cancelQueries();
+        queryClient.clear();
         await removeToken();
+        await clearDraft();
         setAccessToken(null);
         setUser(null);
-    }, []);
+    }, [queryClient]);
+
+    useEffect(
+        () =>
+            onUnauthorized(() => {
+                void signOut();
+            }),
+        [signOut],
+    );
 
     const value = useMemo<AuthContextValue>(
         () => ({

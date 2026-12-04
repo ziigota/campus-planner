@@ -5,7 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 
 interface SegmentedControlProps<T extends string> {
-    options: ReadonlyArray<LabeledOption<T>>;
+    options: readonly LabeledOption<T>[];
     value: T;
     onChange: (value: T) => void;
     stretch?: boolean;

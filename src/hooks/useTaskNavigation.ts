@@ -6,6 +6,7 @@ export interface TaskNavigation {
     openEditTask: (id: string) => void;
     openNewTask: () => void;
     openSettings: () => void;
+    openSummary: () => void;
     goHome: () => void;
     goBack: () => void;
 }
@@ -18,6 +19,7 @@ export function useTaskNavigation(): TaskNavigation {
                 router.push({ pathname: '/task/edit/[id]', params: { id } }),
             openNewTask: () => router.push('/task/new'),
             openSettings: () => router.push('/settings'),
+            openSummary: () => router.push('/summary'),
             goHome: () => router.replace('/'),
             goBack: () => router.back(),
         }),

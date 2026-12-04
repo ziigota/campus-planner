@@ -4,6 +4,7 @@ import {
     TaskFilter,
     TaskPriority,
     TaskSortMode,
+    TaskStatus,
 } from '../types/task';
 import { isInCurrentWeek, parseDueDate } from './date';
 import { clamp } from './math';
@@ -16,6 +17,10 @@ const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
 
 export function isTaskPriority(value: unknown): value is TaskPriority {
     return value === 'low' || value === 'medium' || value === 'high';
+}
+
+export function isTaskStatus(value: unknown): value is TaskStatus {
+    return value === 'active' || value === 'completed';
 }
 
 export function countTasks(tasks: readonly Task[]): TaskCounts {
@@ -79,7 +84,7 @@ export function countCompletedThisWeek(
     return tasks.filter(
         (task) =>
             task.status === 'completed' &&
-            isInCurrentWeek(task.completedAt ?? task.createdAt, now),
+            isInCurrentWeek(task.updatedAt, now),
     ).length;
 }
 
